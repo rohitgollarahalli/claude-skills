@@ -9,9 +9,10 @@ Lisa is a private, local, open-source mental-health check-in companion. It is
 not a medical device, a diagnosis tool or a crisis service, and a careless change
 can put a person at risk. Safety invariants below outrank every feature.
 
-Facts here were read from the `chore/rename-lisa` branch of the repo (rename
-commit 7543b2e) on 2026-12-05. If the checkout differs, trust the checkout and
-fix this skill.
+Facts here were read from the repo on 2026-12-05 and assume the rename to Lisa
+(`lisa_companion`, `lisa`) has landed on `master`; an older checkout still has
+the previous names. Where checkout and skill disagree, trust the checkout and fix
+this skill.
 
 ## Commands (what CI runs)
 
@@ -41,7 +42,7 @@ survive `python -m build --wheel`. No Makefile. Default branch is `master`.
 - `safety.py` — crisis screen for input and for generated replies.
 - `helplines.py` — verified helplines per country (US, CA, GB, IE, AU, IN).
 - `vault.py`, `history.py`, `storage.py` — encrypted result history (AES-256-GCM,
-  Argon2id key); `LISA_DATA_DIR` must be an absolute path if set.
+  Argon2id key; scrypt fallback where OpenSSL lacks it); `LISA_DATA_DIR` must be an absolute path if set.
 - `web/` — local Streamlit app (`lisa web`, optional `[web]` extra); settings via
   `LISA_WEB_*` environment variables.
 - `research/` — classical NLP pipeline, bundled corpora, `train/predict/evaluate`.
@@ -61,12 +62,14 @@ survive `python -m build --wheel`. No Makefile. Default branch is `master`.
    verification date and sources; add no number you have not checked against an
    official source, and mark partial verification honestly. Re-verify before a release.
 4. **Every engine's replies are screened.** `Engine.respond` is final: it screens
-   the input, calls `_generate`, then screens the reply (`unsafe_reply`). New engines
+   the input, calls `_generate`, then screens the reply (`unsafe_reply`, which flags
+   crisis and medication text and swaps in a fixed reply). New engines
    implement `_generate` only; `__init_subclass__` rejects any override of `respond`.
 5. **Ollama stays on this computer.** The endpoint must resolve to loopback, no
    proxies, no redirects; remote use only with `--allow-remote-llm` and https.
    Don't loosen that default.
-6. **Local-only and private.** No telemetry; nothing written without `--save`;
+6. **Local-only and private** (documented in `docs/privacy.md`; several of these
+   are conventions without a dedicated test, so check them by hand). No telemetry; nothing written without `--save`;
    web server on `127.0.0.1` only with Host-header checks; chat text is never stored
    in history. Changes to what is stored or sent update `docs/privacy.md`.
 7. **Never lower the crisis screen's recall to fix a test.** It errs toward false
@@ -75,7 +78,7 @@ survive `python -m build --wheel`. No Makefile. Default branch is `master`.
 
 ## Workflow
 
-- **Issue first.** Every change starts as a GitHub issue; the PR says `Fixes #N`.
+- **Issue first** (the owner's rule; not in CONTRIBUTING.md). Every change starts as a GitHub issue; the PR says `Fixes #N`.
   Branch from fresh `origin/master`, Conventional Commits, update `CHANGELOG.md`
   under `[Unreleased]`.
 - Follow `adversarial-pr` for the cycle (CI green, `/code-review`, independent
@@ -88,9 +91,18 @@ survive `python -m build --wheel`. No Makefile. Default branch is `master`.
 ## Releases
 
 `pyproject.toml` carries the version. The package classifier is
-`Private :: Do Not Upload` because the bundled corpora are unlicensed third-party
-text, so never upload to PyPI. Tagging a GitHub release is the user's call; whether
+`Private :: Do Not Upload` because parts of the bundled corpora are unlicensed
+third-party text, so never upload to PyPI. Tagging a GitHub release is the user's call; whether
 agents may tag is not documented in the repo (unverified) — don't, unless told.
+
+## Example: a safety-relevant PR
+
+```
+Title: fix(safety): catch "end it all" in replies
+Body:  Fixes #31. Regression test in tests/test_reply_screen.py fails on master.
+       Invariants touched: 4 (reply screening). Tests added for a phrasing that
+       should trigger and one near-miss that should not. CHANGELOG updated.
+```
 
 ## When NOT to use this skill
 
@@ -102,4 +114,4 @@ clinical or regulatory advice (HIPAA/FTC) beyond pointing at `docs/clinical-depl
 - Never weaken an invariant to make a test pass; a failing safety test is a bug in the change.
 - Never claim a check ran that you did not run; quote failing output.
 - Never add real user text, secrets or passphrases to tests, logs or fixtures.
-- Never push to `master`, tag or publish.
+- Never push directly to `master` (merge through a PR), tag or publish.

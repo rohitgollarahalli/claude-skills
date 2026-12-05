@@ -26,12 +26,15 @@ source in front of every post.
 
 1. **The user approves the exact text** of every post, in the conversation, before
    it goes out. A summary or "post something about X" is not approval. If the text
-   changes by one word, ask again. Without approval, write a draft and stop.
+   changes by one word, ask again. Without approval, write a draft and stop. The same
+   goes for every other action on the account: replies, quotes, reposts, follows,
+   deletions and profile edits each need the user's approval of that exact action.
+   In a non-interactive (headless) session nobody can approve, so never post there;
+   draft only.
 2. **Verify every claim against a primary source** (advisory, spec, paper, vendor
    bulletin) fetched now. Record it in `RESEARCH.md` with the URL. Unverifiable
    claims do not get posted.
-3. **Sources go in a self-reply**, not the main post (links under a post fare better
-   than links in it). Reply text is part of what the user approves.
+3. **Sources go in a self-reply**, not the main post (keeps the main post free of links). Reply text is part of what the user approves.
 4. **Voice:** proper capitalisation, human, light wit, plain words. No AI-sounding
    phrasing (no "delve", "game-changer", rhetorical-question openers, em-dash chains,
    emoji clusters), no hashtag spam. Short enough to read in one breath. Say what a
@@ -45,13 +48,16 @@ source in front of every post.
 2. Pick or write candidates; check each claim; show the user the exact post and reply text.
 3. On approval, write `scheduled-YYYY-MM-DD.md` with `Status: pending` for each.
 4. **Post** with the Chrome browser tools (load the `claude-in-chrome` skill first):
-   post the original, open it, post the sources self-reply, copy the post URL.
+   compose the original, compare the composed text with the approved text exactly
+   (autocomplete and link cards can alter it), post, open it, post the sources
+   self-reply, copy the post URL.
 5. **Log** right after: set the entry's `Status: [posted <url>]`, append a row to
    `POSTS.md`, append an entry to the change log.
 6. **Scheduling:** one-shot cron jobs (`CronCreate`) live only in the current session
    and vanish on clear or exit. The `Status:` lines in the scheduled file are the
-   source of truth: a fresh session posts any entry still `pending` whose time has
-   passed, after checking the file's approval header covers it.
+   source of truth. A fresh session may resume a `pending` entry only if its
+   approval header covers it and it is less than a few hours late; otherwise, or if
+   in doubt, re-show the exact text and ask again before posting.
 7. **Failures:** if X asks for login, a CAPTCHA or verification, or posting fails
    twice, stop and tell the user what you saw. Don't retry in a loop, don't try
    another account, don't work around a login.
