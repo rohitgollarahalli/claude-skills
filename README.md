@@ -7,7 +7,7 @@ diff, writing a PRD, polishing a repo — the same way every time.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![CI](https://github.com/rohitgollarahalli/claude-skills/actions/workflows/ci.yml/badge.svg)](https://github.com/rohitgollarahalli/claude-skills/actions/workflows/ci.yml)
-[![Skills](https://img.shields.io/badge/skills-13-blue.svg)](#whats-inside)
+[![Skills](https://img.shields.io/badge/skills-15-blue.svg)](#whats-inside)
 [![Agent Skills spec](https://img.shields.io/badge/spec-agentskills.io-black.svg)](https://agentskills.io/specification)
 
 ## What's inside
@@ -42,6 +42,8 @@ a template for writing your own.
 | [`adversarial-pr`](skills/adversarial-pr) | Own-repo PR cycle with two adversarial reviews (diff review + context-free reviewer) before merge. |
 | [`agent-log`](skills/agent-log) | Append-only change log so a fresh agent session can resume from files alone. |
 | [`mcpx-dev`](skills/mcpx-dev) | Build, test, lint, document and release changes to [mcpx](https://github.com/rohitgollarahalli/mcpx). |
+| [`lisa-dev`](skills/lisa-dev) | Build, test, lint and release changes to [Lisa](https://github.com/rohitgollarahalli/lisa), a local mental-health check-in companion, keeping its safety invariants. |
+| [`x-posting`](skills/x-posting) | Draft, approve, schedule, publish and log X posts about agent/MCP security, never posting unapproved text. |
 
 ## Install
 
